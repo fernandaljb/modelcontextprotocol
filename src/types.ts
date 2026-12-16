@@ -81,7 +81,7 @@ export interface SearchResponse {
 }
 
 export interface SearchRequestBody {
-  query: string;
+  query: string | string[];
   max_results: number;
   max_tokens_per_page: number;
   country?: string;

@@ -743,6 +743,26 @@ describe("Perplexity MCP Server", () => {
       );
     });
 
+    it("should send up to five queries in one request and dedupe results by URL", async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          results: [
+            { title: "A", url: "https://example.com/a", snippet: "first" },
+            { title: "B", url: "https://example.com/b", snippet: "second" },
+            { title: "A again", url: "https://example.com/a", snippet: "duplicate" },
+          ],
+        }),
+      } as Response);
+
+      const result = await performSearch(["query one", "query two"], 5, 1024);
+
+      expect(result).toContain("Found 2 search results");
+      expect(result).not.toContain("A again");
+      const body = JSON.parse((global.fetch as any).mock.calls[0][1].body);
+      expect(body.query).toEqual(["query one", "query two"]);
+    });
+
     it("should include country parameter when provided", async () => {
       const mockResponse = { results: [] };
 
