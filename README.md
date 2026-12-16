@@ -150,6 +150,16 @@ npm install && npm run build && npm run start:http
 
 The server will be accessible at `http://localhost:8080/mcp`
 
+## Free Alternative: Tavily
+
+This repository ships a `.mcp.json` that loads the official [Tavily MCP server](https://docs.tavily.com/documentation/mcp) in Claude Code. Tavily's free Researcher plan gives 1,000 API credits per month with no credit card (a basic search costs 1 credit, an advanced one 2).
+
+1. Create a free key at [app.tavily.com](https://app.tavily.com).
+2. Set it as the `TAVILY_API_KEY` environment variable (in Claude Code on the web: environment settings, Environment variables).
+3. If your network is restricted, allow `api.tavily.com`.
+
+Tools: `tavily_search`, `tavily_extract`, `tavily_crawl`, `tavily_map`, `tavily_research`.
+
 ## Available Tools
 
 ### **perplexity_search**
