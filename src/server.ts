@@ -477,9 +477,13 @@ export function formatSearchResults(data: SearchResponse): string {
     return "No search results found.";
   }
 
-  let formattedResults = `Found ${data.results.length} search results:\n\n`;
+  // Multi-query requests return one flat list; the same page can rank for several queries.
+  const seen = new Set<string>();
+  const results = data.results.filter((result) => !seen.has(result.url) && seen.add(result.url));
 
-  data.results.forEach((result, index) => {
+  let formattedResults = `Found ${results.length} search results:\n\n`;
+
+  results.forEach((result, index) => {
     formattedResults += `${index + 1}. **${result.title}**\n`;
     formattedResults += `   URL: ${result.url}\n`;
     if (result.snippet) {
@@ -498,7 +502,7 @@ export function formatSearchResults(data: SearchResponse): string {
 }
 
 export async function performSearch(
-  query: string,
+  query: string | string[],
   maxResults: number = 10,
   maxTokensPerPage: number = 1024,
   country?: string,
@@ -842,7 +846,8 @@ export function createPerplexityServer(serviceOrigin?: string, serverOptions?: P
   );
 
   const searchInputSchema = {
-    query: z.string().describe("Search query string"),
+    query: z.union([z.string(), z.array(z.string()).min(1).max(5)])
+      .describe("Search query string, or up to 5 related queries run in one request (results are merged and deduped by URL)"),
     max_results: z.number().min(1).max(20).optional()
       .describe("Maximum number of results to return (1-20, default: 10)"),
     max_tokens_per_page: z.number().min(256).max(2048).optional()
@@ -879,7 +884,7 @@ export function createPerplexityServer(serviceOrigin?: string, serverOptions?: P
     },
     async (args: any) => {
       const { query, max_results, max_tokens_per_page, country, search_recency_filter, search_domain_filter, search_type } = args as {
-        query: string;
+        query: string | string[];
         max_results?: number;
         max_tokens_per_page?: number;
         country?: string;
